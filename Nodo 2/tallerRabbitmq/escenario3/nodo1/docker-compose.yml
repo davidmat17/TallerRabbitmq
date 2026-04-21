@@ -1,0 +1,44 @@
+services:
+  producer_py_1:
+    build: ./producer_py_1
+    container_name: s3_n1_producer_py_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: producer_py_1
+      LANGUAGE: python
+      INTERVAL_SECONDS: 2
+
+  producer_java_1:
+    build: ./producer_java_1
+    container_name: s3_n1_producer_java_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: producer_java_1
+      LANGUAGE: java
+      INTERVAL_SECONDS: 3
+
+  consumer_py_1:
+    build: ./consumer_py_1
+    container_name: s3_n1_consumer_py_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: consumer_py_1
+      LANGUAGE: python
+      QUEUE_NAME: q.consumer_py_1
+
+  consumer_java_1:
+    build: ./consumer_java_1
+    container_name: s3_n1_consumer_java_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: consumer_java_1
+      LANGUAGE: java
+      QUEUE_NAME: q.consumer_java_1

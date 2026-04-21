@@ -1,0 +1,131 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  producer_py_1:
+    build: ./producer_py_1
+    container_name: producer_py_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: producer_py_1
+      LANGUAGE: python
+      INTERVAL_SECONDS: 2
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  producer_py_2:
+    build: ./producer_py_2
+    container_name: producer_py_2
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: producer_py_2
+      LANGUAGE: python
+      INTERVAL_SECONDS: 4
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  producer_java_1:
+    build: ./producer_java_1
+    container_name: producer_java_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: producer_java_1
+      LANGUAGE: java
+      INTERVAL_SECONDS: 3
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  producer_cpp_1:
+    build: ./producer_cpp_1
+    container_name: producer_cpp_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: producer_cpp_1
+      LANGUAGE: cpp
+      INTERVAL_SECONDS: 5
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  consumer_py_1:
+    build: ./consumer_py_1
+    container_name: consumer_py_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: consumer_py_1
+      LANGUAGE: python
+      QUEUE_NAME: q.consumer_py_1
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  consumer_java_1:
+    build: ./consumer_java_1
+    container_name: consumer_java_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: consumer_java_1
+      LANGUAGE: java
+      QUEUE_NAME: q.consumer_java_1
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  consumer_java_2:
+    build: ./consumer_java_2
+    container_name: consumer_java_2
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: consumer_java_2
+      LANGUAGE: java
+      QUEUE_NAME: q.consumer_java_2
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  consumer_cpp_1:
+    build: ./consumer_cpp_1
+    container_name: consumer_cpp_1
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_NAME: consumer_cpp_1
+      LANGUAGE: cpp
+      QUEUE_NAME: q.consumer_cpp_1
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
